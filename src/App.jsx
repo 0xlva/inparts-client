@@ -21,6 +21,13 @@ export default function App() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const bare = pathname === "/login";
+  useEffect(() => {
+    const preload = () => {
+      new Image().src = "/rarri.webp";
+    };
+    if ("requestIdleCallback" in window) requestIdleCallback(preload);
+    else setTimeout(preload, 2000);
+  }, []);
   useEffect(() => setOpen(false), [pathname]); // close after navigating
   return (
     <>
