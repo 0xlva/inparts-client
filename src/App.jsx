@@ -20,51 +20,55 @@ export default function App() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const bare = pathname === "/login";
   useEffect(() => setOpen(false), [pathname]); // close after navigating
   return (
     <>
-      <header className="nav">
-        <div className="nav-inner">
-          <Link to="/" className="brand">
-            <span className="logo">⚙</span> Car Parts
-          </Link>
-          <button
-            className="nav-toggle"
-            onClick={() => setOpen(!open)}
-            aria-label="Menu"
-            aria-expanded={open}
-          >
-            {open ? "✕" : "☰"}
-          </button>
-          <div className={`nav-menu ${open ? "open" : ""}`}>
-            <NavLink to="/" end>
-              <House size={16} />
-              Home
-            </NavLink>
-            <NavLink to="/search">
-              <Wrench size={16} />
-              Parts
-            </NavLink>
-            <NavLink to="/browse/manufacturers">
-              <List size={16} />
-              Browse
-            </NavLink>
-            <span className="spacer" />
-            {user ? (
-              <>
-                <span className={`tag role ${user.role}`}>{user.role}</span>
-                <button className="ghost" onClick={logout}>
-                  Log out
-                </button>
-              </>
-            ) : (
-              <Link to="/login" className="btn">
-                Log in
-              </Link>
-            )}
+      {!bare && (
+        <header className="nav">
+          <div className="nav-inner">
+            <Link to="/" className="brand">
+              <span className="logo">⚙</span> Car Parts
+            </Link>
+            <button
+              className="nav-toggle"
+              onClick={() => setOpen(!open)}
+              aria-label="Menu"
+              aria-expanded={open}
+            >
+              {open ? "✕" : "☰"}
+            </button>
+            <div className={`nav-menu ${open ? "open" : ""}`}>
+              <NavLink to="/" end>
+                <House size={16} />
+                Home
+              </NavLink>
+              <NavLink to="/search">
+                <Wrench size={16} />
+                Parts
+              </NavLink>
+              <NavLink to="/browse/manufacturers">
+                <List size={16} />
+                Browse
+              </NavLink>
+              <span className="spacer" />
+              {user ? (
+                <>
+                  <span className="nav-user">{user.name}</span>
+                  <span className={`tag role ${user.role}`}>{user.role}</span>
+                  <button className="ghost" onClick={logout}>
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <Link to="/login" className="btn">
+                  Log in
+                </Link>
+              )}
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -79,48 +83,50 @@ export default function App() {
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>
-      <footer className="foot">
-        <img src="/cluster_bmw.jpg" alt="" className="foot-img" />
-        <div className="foot-content">
-          <div>
-            <strong>⚙ Car Parts</strong>
-            <p>
-              Find parts that fit your exact car, or list your own for sale.
-            </p>
-          </div>
-          <div>
-            <strong>Contact</strong>
-            <ul>
-              <li>
-                <a href="mailto:info@parts.com">info@parts.com</a>
-              </li>
-              <li>+370 685 21052</li>
-              <li>Kowno, Lithuania</li>
-              <li>Mon–Fri, 8:00–18:00</li>
-            </ul>
-          </div>
-          <nav aria-label="Footer">
-            <strong>Pages</strong>
-            <ul>
-              <li>
-                <Link to="/">Home</Link>
-              </li>
-              <li>
-                <Link to="/search">Parts</Link>
-              </li>
-              <li>
-                <Link to="/browse/manufacturers">Browse</Link>
-              </li>
-              {!user && (
+      {!bare && (
+        <footer className="foot">
+          <img src="/cluster_bmw.jpg" alt="" className="foot-img" />
+          <div className="foot-content">
+            <div>
+              <strong>⚙ Car Parts</strong>
+              <p>
+                Find parts that fit your exact car, or list your own for sale.
+              </p>
+            </div>
+            <div>
+              <strong>Contact</strong>
+              <ul>
                 <li>
-                  <Link to="/login">Log in</Link>
+                  <a href="mailto:info@parts.com">info@parts.com</a>
                 </li>
-              )}
-            </ul>
-          </nav>
-        </div>
-        <div className="foot-copy">© 2026 Car Parts</div>
-      </footer>
+                <li>+370 685 21052</li>
+                <li>Kowno, Lithuania</li>
+                <li>Mon–Fri, 8:00–18:00</li>
+              </ul>
+            </div>
+            <nav aria-label="Footer">
+              <strong>Pages</strong>
+              <ul>
+                <li>
+                  <Link to="/">Home</Link>
+                </li>
+                <li>
+                  <Link to="/search">Parts</Link>
+                </li>
+                <li>
+                  <Link to="/browse/manufacturers">Browse</Link>
+                </li>
+                {!user && (
+                  <li>
+                    <Link to="/login">Log in</Link>
+                  </li>
+                )}
+              </ul>
+            </nav>
+          </div>
+          <div className="foot-copy">© 2026 Car Parts</div>
+        </footer>
+      )}
       <Toaster />
     </>
   );

@@ -9,7 +9,9 @@ export const loadTokens = () => {
   }
 };
 export const saveTokens = (t) =>
-  t ? localStorage.setItem(KEY, JSON.stringify(t)) : localStorage.removeItem(KEY);
+  t
+    ? localStorage.setItem(KEY, JSON.stringify(t))
+    : localStorage.removeItem(KEY);
 
 export class ApiError extends Error {
   constructor(status, body) {
@@ -44,7 +46,10 @@ async function refresh() {
   return refreshing;
 }
 
-export async function api(path, { method = "GET", body, query, retry = true } = {}) {
+export async function api(
+  path,
+  { method = "GET", body, query, retry = true } = {},
+) {
   const qs = query
     ? "?" +
       new URLSearchParams(
@@ -62,7 +67,12 @@ export async function api(path, { method = "GET", body, query, retry = true } = 
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  if (res.status === 401 && retry && tokens?.refresh_token && !path.startsWith("/auth/")) {
+  if (
+    res.status === 401 &&
+    retry &&
+    tokens?.refresh_token &&
+    !path.startsWith("/auth/")
+  ) {
     await refresh();
     return api(path, { method, body, query, retry: false });
   }
@@ -89,7 +99,8 @@ export function extractRows(data) {
 export function decodeJwt(token) {
   try {
     const b = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(atob(b));
+    const bytes = Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     return null;
   }

@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+} from "react";
 import { api, decodeJwt, loadTokens, saveTokens } from "./api.js";
 
 const Ctx = createContext(null);
@@ -6,7 +12,7 @@ export const useAuth = () => useContext(Ctx);
 
 const userFrom = (tokens) => {
   const p = tokens?.token && decodeJwt(tokens.token);
-  return p ? { id: Number(p.sub), role: p.role } : null;
+  return p ? { id: Number(p.sub), role: p.role, name: p.name } : null;
 };
 
 export function AuthProvider({ children }) {
@@ -23,7 +29,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async (email, password) => {
-    const t = await api("/auth/login", { method: "POST", body: { email, password } });
+    const t = await api("/auth/login", {
+      method: "POST",
+      body: { email, password },
+    });
     saveTokens(t);
     setUser(userFrom(t));
   }, []);
@@ -51,5 +60,9 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  return <Ctx.Provider value={{ user, login, register, logout }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ user, login, register, logout }}>
+      {children}
+    </Ctx.Provider>
+  );
 }

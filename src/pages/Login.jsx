@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 
 export default function Login() {
   const { login, register } = useAuth();
   const nav = useNavigate();
   const [mode, setMode] = useState("login");
-  const [form, setForm] = useState({ name: "", email: "", password: "", phone: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    phone: "",
+  });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -28,28 +33,69 @@ export default function Login() {
   }
 
   return (
-    <form className="card narrow" onSubmit={submit}>
-      <h2>{mode === "login" ? "Log in" : "Create account"}</h2>
-      {mode === "register" && (
-        <label>Name<input value={form.name} onChange={set("name")} required /></label>
-      )}
-      <label>Email<input type="email" value={form.email} onChange={set("email")} required /></label>
-      <label>
-        Password
-        <input type="password" value={form.password} onChange={set("password")} required maxLength={72} />
-      </label>
-      {mode === "register" && (
-        <label>Phone (optional)<input value={form.phone} onChange={set("phone")} /></label>
-      )}
-      <ErrorBox error={error} />
-      <button disabled={busy}>{mode === "login" ? "Log in" : "Register"}</button>
-      <p className="muted">
-        {mode === "login" ? "No account? " : "Already registered? "}
-        <a href="#" onClick={(e) => { e.preventDefault(); setError(null); setMode(mode === "login" ? "register" : "login"); }}>
-          {mode === "login" ? "Register" : "Log in"}
-        </a>
-      </p>
-    </form>
+    <div className="login-page">
+      <img src="/rarri.jpg" alt="" className="login-img" />
+      <div className="login-text">
+        <h1>
+          Find the right part for <em>your</em> car.
+        </h1>
+        <p>Log in to list parts, manage your listings and mark them sold.</p>
+      </div>
+      <form className="card narrow" onSubmit={submit}>
+        <h2>{mode === "login" ? "Log in" : "Create account"}</h2>
+        {mode === "register" && (
+          <label>
+            Name
+            <input value={form.name} onChange={set("name")} required />
+          </label>
+        )}
+        <label>
+          Email
+          <input
+            type="email"
+            value={form.email}
+            onChange={set("email")}
+            required
+          />
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            value={form.password}
+            onChange={set("password")}
+            required
+            maxLength={72}
+          />
+        </label>
+        {mode === "register" && (
+          <label>
+            Phone (optional)
+            <input value={form.phone} onChange={set("phone")} />
+          </label>
+        )}
+        <ErrorBox error={error} />
+        <button disabled={busy}>
+          {mode === "login" ? "Log in" : "Register"}
+        </button>
+        <p className="muted">
+          {mode === "login" ? "No account? " : "Already registered? "}
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              setError(null);
+              setMode(mode === "login" ? "register" : "login");
+            }}
+          >
+            {mode === "login" ? "Register" : "Log in"}
+          </a>
+        </p>
+        <Link to="/" className="muted">
+          ← Back to home
+        </Link>
+      </form>
+    </div>
   );
 }
 
@@ -61,7 +107,9 @@ export function ErrorBox({ error }) {
       {error.details?.length > 0 && (
         <ul>
           {error.details.map((d, i) => (
-            <li key={i}>{d.field}: {d.message}</li>
+            <li key={i}>
+              {d.field}: {d.message}
+            </li>
           ))}
         </ul>
       )}
