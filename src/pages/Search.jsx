@@ -7,6 +7,7 @@ const LIMIT = 20;
 
 export default function Search() {
   const [params, setParams] = useSearchParams();
+  const [preview, setPreview] = useState(null);
   const initial = {
     manufacturer: params.get("manufacturer") || "",
     model: params.get("model") || "",
@@ -40,7 +41,9 @@ export default function Search() {
       .then((d) => live && setRows(extractRows(d)))
       .catch((e) => live && setError(e))
       .finally(() => live && setLoading(false));
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [applied, page]);
 
   const set = (k) => (e) => setFilters({ ...filters, [k]: e.target.value });
@@ -52,12 +55,26 @@ export default function Search() {
         className="row"
         onSubmit={(e) => {
           e.preventDefault();
-          setParams(Object.fromEntries(Object.entries(filters).filter(([, v]) => v)));
+          setParams(
+            Object.fromEntries(Object.entries(filters).filter(([, v]) => v)),
+          );
         }}
       >
-        <input placeholder="Manufacturer" value={filters.manufacturer} onChange={set("manufacturer")} />
-        <input placeholder="Model" value={filters.model} onChange={set("model")} />
-        <input placeholder="Generation" value={filters.generation} onChange={set("generation")} />
+        <input
+          placeholder="Manufacturer"
+          value={filters.manufacturer}
+          onChange={set("manufacturer")}
+        />
+        <input
+          placeholder="Model"
+          value={filters.model}
+          onChange={set("model")}
+        />
+        <input
+          placeholder="Generation"
+          value={filters.generation}
+          onChange={set("generation")}
+        />
         <button>Search</button>
       </form>
 
@@ -67,17 +84,27 @@ export default function Search() {
       <table>
         <thead>
           <tr>
-            <th>Part</th><th>OE code</th><th>Price</th><th>Status</th>
-            <th>Manufacturer</th><th>Model</th><th>Generation</th><th>Car</th>
+            <th>Part</th>
+            <th>OE code</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Manufacturer</th>
+            <th>Model</th>
+            <th>Generation</th>
+            <th>Car</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(({ part: p }) => (
             <tr key={p.id_Part}>
-              <td><Link to={`/part/${p.id_Part}`}>{p.name}</Link></td>
+              <td>
+                <Link to={`/part/${p.id_Part}`}>{p.name}</Link>
+              </td>
               <td>{p.OE_code}</td>
               <td>€{Number(p.price).toFixed(2)}</td>
-              <td><span className={`tag ${p.part_status}`}>{p.part_status}</span></td>
+              <td>
+                <span className={`tag ${p.part_status}`}>{p.part_status}</span>
+              </td>
               <td>{p.MANUFACTURER}</td>
               <td>{p.MODEL}</td>
               <td>{p.GENERATION}</td>
@@ -85,7 +112,11 @@ export default function Search() {
             </tr>
           ))}
           {!loading && rows.length === 0 && (
-            <tr><td colSpan={8} className="muted">No parts found.</td></tr>
+            <tr>
+              <td colSpan={8} className="muted">
+                No parts found.
+              </td>
+            </tr>
           )}
         </tbody>
       </table>
@@ -98,9 +129,13 @@ export default function Search() {
 export function Pager({ page, setPage, hasNext }) {
   return (
     <div className="row pager">
-      <button disabled={page <= 1} onClick={() => setPage(page - 1)}>← Prev</button>
+      <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+        ← Prev
+      </button>
       <span className="muted">Page {page}</span>
-      <button disabled={!hasNext} onClick={() => setPage(page + 1)}>Next →</button>
+      <button disabled={!hasNext} onClick={() => setPage(page + 1)}>
+        Next →
+      </button>
     </div>
   );
 }

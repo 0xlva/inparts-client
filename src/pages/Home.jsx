@@ -27,9 +27,12 @@ export default function Home() {
   return (
     <>
       <section className="hero">
+        <img src="workshop.jpg" alt="hero-image" className="hero-img" />
         <div className="hero-text">
           <span className="eyebrow">Used &amp; new car parts</span>
-          <h1>Find the right part for <em>your</em> car.</h1>
+          <h1>
+            Find the right part for <em>your</em> car.
+          </h1>
           <p>
             Pick your exact car — manufacturer, model, generation and engine —
             and see only the parts that fit.
@@ -45,12 +48,18 @@ export default function Home() {
         </div>
         <div className="tiles">
           {makers.map((m) => (
-            <Link key={m.id_Manufacturer} className="tile" to={`/search?manufacturer=${encodeURIComponent(m.name)}`}>
+            <Link
+              key={m.id_Manufacturer}
+              className="tile"
+              to={`/search?manufacturer=${encodeURIComponent(m.name)}`}
+            >
               <span className="avatar">{m.name.slice(0, 1).toUpperCase()}</span>
               {m.name}
             </Link>
           ))}
-          {makers.length === 0 && <p className="muted">No manufacturers yet.</p>}
+          {makers.length === 0 && (
+            <p className="muted">No manufacturers yet.</p>
+          )}
         </div>
       </section>
 
@@ -60,7 +69,9 @@ export default function Home() {
           <Link to="/search">Search all parts →</Link>
         </div>
         <div className="cards">
-          {parts.map((p) => <PartCard key={p.id_Part} p={p} />)}
+          {parts.map((p) => (
+            <PartCard key={p.id_Part} p={p} />
+          ))}
           {parts.length === 0 && <p className="muted">No parts listed yet.</p>}
         </div>
       </section>
@@ -69,14 +80,18 @@ export default function Home() {
         <div>
           <h2>Got parts to sell?</h2>
           <p>
-            Sellers can list parts against an exact car, edit their listings
-            and mark them sold in one click.
+            Sellers can list parts against an exact car, edit their listings and
+            mark them sold in one click.
           </p>
         </div>
         {user ? (
-          <Link className="btn" to="/browse/manufacturers">Open the catalog</Link>
+          <Link className="btn" to="/browse/manufacturers">
+            Open the catalog
+          </Link>
         ) : (
-          <Link className="btn" to="/login">Create a free account</Link>
+          <Link className="btn" to="/login">
+            Create a free account
+          </Link>
         )}
       </section>
     </>
@@ -112,23 +127,31 @@ function CarPicker() {
       .then((d) => setOpts((o) => ({ ...o, [key]: extractRows(d) })))
       .catch(() => setOpts((o) => ({ ...o, [key]: [] })));
 
-  useEffect(() => { load("m", "/manufacturers"); }, []);
+  useEffect(() => {
+    load("m", "/manufacturers");
+  }, []);
   useEffect(() => {
     if (sel.m) load("mo", `/manufacturers/${sel.m}/models`);
   }, [sel.m]);
   useEffect(() => {
-    if (sel.mo) load("g", `/manufacturers/${sel.m}/models/${sel.mo}/generations`);
+    if (sel.mo)
+      load("g", `/manufacturers/${sel.m}/models/${sel.mo}/generations`);
   }, [sel.mo]);
   useEffect(() => {
     if (sel.g)
-      load("c", `/manufacturers/${sel.m}/models/${sel.mo}/generations/${sel.g}/cars`);
+      load(
+        "c",
+        `/manufacturers/${sel.m}/models/${sel.mo}/generations/${sel.g}/cars`,
+      );
   }, [sel.g]);
 
   // choosing a level clears everything below it
   const pick = (level) => (e) => {
     const order = ["m", "mo", "g", "c"];
     const next = { ...sel };
-    order.forEach((k, i) => { if (i > order.indexOf(level)) next[k] = ""; });
+    order.forEach((k, i) => {
+      if (i > order.indexOf(level)) next[k] = "";
+    });
     next[level] = e.target.value;
     setSel(next);
   };
@@ -141,13 +164,46 @@ function CarPicker() {
   return (
     <div className="picker">
       <h3>Select your car</h3>
-      <Select label="Manufacturer" value={sel.m} onChange={pick("m")} items={opts.m} id="id_Manufacturer" text="name" />
-      <Select label="Model" value={sel.mo} onChange={pick("mo")} items={opts.mo} id="id_Model" text="model_name" disabled={!sel.m} />
-      <Select label="Generation" value={sel.g} onChange={pick("g")} items={opts.g}
-        id="id_Generation" text={(g) => `${g.generation_name} (${g.year_from}–${g.year_to ?? "now"})`} disabled={!sel.mo} />
-      <Select label="Engine / version" value={sel.c} onChange={pick("c")} items={opts.c}
-        id="id_Car" text={(c) => `${c.modification_name} · ${c.power_kw} kW · ${c.fuel}`} disabled={!sel.g} />
-      <button disabled={!sel.c} onClick={go}>Show parts for this car</button>
+      <Select
+        label="Manufacturer"
+        value={sel.m}
+        onChange={pick("m")}
+        items={opts.m}
+        id="id_Manufacturer"
+        text="name"
+      />
+      <Select
+        label="Model"
+        value={sel.mo}
+        onChange={pick("mo")}
+        items={opts.mo}
+        id="id_Model"
+        text="model_name"
+        disabled={!sel.m}
+      />
+      <Select
+        label="Generation"
+        value={sel.g}
+        onChange={pick("g")}
+        items={opts.g}
+        id="id_Generation"
+        text={(g) =>
+          `${g.generation_name} (${g.year_from}–${g.year_to ?? "now"})`
+        }
+        disabled={!sel.mo}
+      />
+      <Select
+        label="Engine / version"
+        value={sel.c}
+        onChange={pick("c")}
+        items={opts.c}
+        id="id_Car"
+        text={(c) => `${c.modification_name} · ${c.power_kw} kW · ${c.fuel}`}
+        disabled={!sel.g}
+      />
+      <button disabled={!sel.c} onClick={go}>
+        Show parts for this car
+      </button>
     </div>
   );
 }

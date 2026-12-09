@@ -5,6 +5,7 @@ import Search from "./pages/Search.jsx";
 import Browse from "./pages/Browse.jsx";
 import Home from "./pages/Home.jsx";
 import PartPage from "./pages/PartPage.jsx";
+import { House, Wrench, List } from "lucide-react";
 
 export default function App() {
   const { user, logout } = useAuth();
@@ -12,18 +13,30 @@ export default function App() {
     <>
       <header className="nav">
         <div className="nav-inner">
-          <Link to="/" className="brand"><span className="logo">⚙</span> Car Parts</Link>
-          <NavLink to="/" end>Home</NavLink>
-          <NavLink to="/search">Search</NavLink>
-          <NavLink to="/browse/manufacturers">Browse</NavLink>
+          <Link to="/" className="brand">
+            <span className="logo">⚙</span> Car Parts
+          </Link>
+          <NavLink to="/" end>
+            <House size={16} /> Home
+          </NavLink>
+          <NavLink to="/search">
+            <Wrench size={16} /> Parts
+          </NavLink>
+          <NavLink to="/browse/manufacturers">
+            <List size={16} /> Browse
+          </NavLink>
           <span className="spacer" />
           {user ? (
             <>
               <span className={`tag role ${user.role}`}>{user.role}</span>
-              <button className="ghost" onClick={logout}>Log out</button>
+              <button className="ghost" onClick={logout}>
+                Log out
+              </button>
             </>
           ) : (
-            <Link to="/login" className="btn">Log in</Link>
+            <Link to="/login" className="btn">
+              Log in
+            </Link>
           )}
         </div>
       </header>
@@ -33,12 +46,56 @@ export default function App() {
           <Route path="/search" element={<Search />} />
           <Route path="/part/:id" element={<PartPage />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/browse" element={<Navigate to="/browse/manufacturers" replace />} />
+          <Route
+            path="/browse"
+            element={<Navigate to="/browse/manufacturers" replace />}
+          />
           <Route path="/browse/*" element={<Browse />} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>
-      <footer className="foot muted">Car Parts catalog</footer>
+      <footer className="foot">
+        <img src="/cluster_bmw.jpg" alt="" className="foot-img" />
+        <div className="foot-content">
+          <div>
+            <strong>⚙ Car Parts</strong>
+            <p>
+              Find parts that fit your exact car, or list your own for sale.
+            </p>
+          </div>
+          <div>
+            <strong>Contact</strong>
+            <ul>
+              <li>
+                <a href="mailto:info@parts.com">info@parts.com</a>
+              </li>
+              <li>+370 685 21052</li>
+              <li>Kowno, Lithuania</li>
+              <li>Mon–Fri, 8:00–18:00</li>
+            </ul>
+          </div>
+          <nav aria-label="Footer">
+            <strong>Pages</strong>
+            <ul>
+              <li>
+                <Link to="/">Home</Link>
+              </li>
+              <li>
+                <Link to="/search">Parts</Link>
+              </li>
+              <li>
+                <Link to="/browse/manufacturers">Browse</Link>
+              </li>
+              {!user && (
+                <li>
+                  <Link to="/login">Log in</Link>
+                </li>
+              )}
+            </ul>
+          </nav>
+        </div>
+        <div className="foot-copy">© 2026 Car Parts</div>
+      </footer>
     </>
   );
 }

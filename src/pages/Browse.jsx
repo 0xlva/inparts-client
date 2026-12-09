@@ -4,6 +4,7 @@ import { api, extractRows } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { ErrorBox } from "./Login.jsx";
 import { Pager } from "./Search.jsx";
+import Modal from "../Modal.jsx";
 
 const LIMIT = 20;
 
@@ -11,17 +12,30 @@ const LIMIT = 20;
 // e.g. /browse/manufacturers/1/models  ->  GET /api/manufacturers/1/models
 const RESOURCES = {
   manufacturers: {
-    title: "Manufacturers", id: "id_Manufacturer", label: "name", child: "models",
+    title: "Manufacturers",
+    id: "id_Manufacturer",
+    added: "added",
+    label: "name",
+    child: "models",
     writeRoles: ["admin"],
-    fields: [{ name: "name", label: "Name", required: true }],
+    fields: [
+      { name: "name", label: "Name", required: true },
+      { name: "added", label: "Date", required: false, type: "date" },
+    ],
   },
   models: {
-    title: "Models", id: "id_Model", label: "model_name", child: "generations",
+    title: "Models",
+    id: "id_Model",
+    label: "model_name",
+    child: "generations",
     writeRoles: ["admin"],
     fields: [{ name: "model_name", label: "Model name", required: true }],
   },
   generations: {
-    title: "Generations", id: "id_Generation", label: "generation_name", child: "cars",
+    title: "Generations",
+    id: "id_Generation",
+    label: "generation_name",
+    child: "cars",
     writeRoles: ["admin"],
     columns: ["code", "year_from", "year_to"],
     fields: [
@@ -32,29 +46,69 @@ const RESOURCES = {
     ],
   },
   cars: {
-    title: "Cars", id: "id_Car", label: "modification_name", child: "parts",
+    title: "Cars",
+    id: "id_Car",
+    label: "modification_name",
+    child: "parts",
     writeRoles: ["admin"],
-    columns: ["car_year", "fuel", "transmission", "power_kw", "displacement_cc"],
+    columns: [
+      "car_year",
+      "fuel",
+      "transmission",
+      "power_kw",
+      "displacement_cc",
+    ],
     fields: [
       { name: "modification_name", label: "Modification", required: true },
       { name: "car_year", label: "Year", type: "number", required: true },
-      { name: "fuel", label: "Fuel", type: "select", options: ["Petrol", "Diesel"], required: true },
-      { name: "transmission", label: "Transmission", type: "select", options: ["manual", "automatic"], required: true },
+      {
+        name: "fuel",
+        label: "Fuel",
+        type: "select",
+        options: ["Petrol", "Diesel"],
+        required: true,
+      },
+      {
+        name: "transmission",
+        label: "Transmission",
+        type: "select",
+        options: ["manual", "automatic"],
+        required: true,
+      },
       { name: "power_kw", label: "Power (kW)", type: "number", required: true },
-      { name: "displacement_cc", label: "Displacement (cc)", type: "number", required: true },
+      {
+        name: "displacement_cc",
+        label: "Displacement (cc)",
+        type: "number",
+        required: true,
+      },
       { name: "description", label: "Description", type: "textarea" },
     ],
   },
   parts: {
-    title: "Parts", id: "id_Part", label: "name", child: null,
+    title: "Parts",
+    id: "id_Part",
+    label: "name",
+    child: null,
     writeRoles: ["seller", "admin"],
-    ownerField: "id_User", // needs `id_User: p.fk_User` in serializePart (see README note)
+    ownerField: "fk_User", // needs `id_User: p.fk_User` in serializePart (see README note)
     columns: ["OE_code", "price", "part_status"],
     fields: [
       { name: "name", label: "Name", required: true },
       { name: "OE_code", label: "OE code", required: true },
-      { name: "price", label: "Price", type: "number", step: "0.01", required: true },
-      { name: "part_status", label: "Status", type: "select", options: ["available", "sold"] },
+      {
+        name: "price",
+        label: "Price",
+        type: "number",
+        step: "0.01",
+        required: true,
+      },
+      {
+        name: "part_status",
+        label: "Status",
+        type: "select",
+        options: ["available", "sold"],
+      },
       { name: "description", label: "Description", type: "textarea" },
     ],
   },
@@ -67,7 +121,10 @@ export default function Browse() {
   const nav = useNavigate();
   const { user } = useAuth();
 
-  const segs = pathname.replace(/^\/browse\/?/, "").split("/").filter(Boolean);
+  const segs = pathname
+    .replace(/^\/browse\/?/, "")
+    .split("/")
+    .filter(Boolean);
   const apiPath = "/" + segs.join("/");
   const resName = segs[segs.length - 1];
   const res = RESOURCES[resName];
@@ -86,32 +143,46 @@ export default function Browse() {
     setError(null);
     return api(apiPath, { query: { name: appliedName, page, limit: LIMIT } })
       .then((d) => setRows(extractRows(d)))
-      .catch((e) => { setRows([]); setError(e); })
+      .catch((e) => {
+        setRows([]);
+        setError(e);
+      })
       .finally(() => setLoading(false));
   }, [apiPath, appliedName, page, res]);
 
   // reset local state when navigating to a different collection
-  useEffect(() => { setName(""); setAppliedName(""); setPage(1); setEditing(null); }, [apiPath]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    setName("");
+    setAppliedName("");
+    setPage(1);
+    setEditing(null);
+  }, [apiPath]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  if (!res) return <p>Unknown collection. <Link to="/browse/manufacturers">Start over</Link></p>;
+  if (!res)
+    return (
+      <p>
+        Unknown collection. <Link to="/browse/manufacturers">Start over</Link>
+      </p>
+    );
 
   const canWrite = user && res.writeRoles.includes(user.role);
-  const isMine = (row) => res.ownerField && user && row[res.ownerField] === user.id;
+  const isMine = (row) =>
+    user && res.ownerField && Number(row[res.ownerField]) === user.id;
   // Sellers may only touch their own parts; admins may touch anything.
   // If the API doesn't expose the owner, show the buttons and let the server decide.
   const canModify = (row) =>
-    canWrite &&
-    (!res.ownerField ||
-      user.role === "admin" ||
-      row[res.ownerField] === undefined ||
-      isMine(row));
+    canWrite && (!res.ownerField || user.role === "admin" || isMine(row));
 
   async function toggleSold(row) {
     try {
       await api(`${apiPath}/${row[res.id]}`, {
         method: "PATCH",
-        body: { part_status: row.part_status === "sold" ? "available" : "sold" },
+        body: {
+          part_status: row.part_status === "sold" ? "available" : "sold",
+        },
       });
       load();
     } catch (e) {
@@ -129,12 +200,24 @@ export default function Browse() {
     }
   }
 
+  async function startEdit(row) {
+    setError(null);
+    try {
+      setEditing(await api(`${apiPath}/${row[res.id]}`));
+    } catch (e) {
+      setError(e);
+    }
+  }
+
   // breadcrumbs: "manufacturers/1/models" -> Manufacturers / #1 / Models
   const crumbs = [];
   for (let i = 0; i < segs.length; i++) {
     const s = segs[i];
     if (NAMES.includes(s)) {
-      crumbs.push({ text: RESOURCES[s].title, to: "/browse/" + segs.slice(0, i + 1).join("/") });
+      crumbs.push({
+        text: RESOURCES[s].title,
+        to: "/browse/" + segs.slice(0, i + 1).join("/"),
+      });
     } else {
       crumbs.push({ text: `#${s}`, to: null });
     }
@@ -146,7 +229,11 @@ export default function Browse() {
         {crumbs.map((c, i) => (
           <span key={i}>
             {i > 0 && " / "}
-            {c.to && i < crumbs.length - 1 ? <Link to={c.to}>{c.text}</Link> : c.text}
+            {c.to && i < crumbs.length - 1 ? (
+              <Link to={c.to}>{c.text}</Link>
+            ) : (
+              c.text
+            )}
           </span>
         ))}
       </nav>
@@ -157,8 +244,19 @@ export default function Browse() {
         {canWrite && <button onClick={() => setEditing("new")}>+ Add</button>}
       </div>
 
-      <form className="row" onSubmit={(e) => { e.preventDefault(); setPage(1); setAppliedName(name); }}>
-        <input placeholder="Filter by name" value={name} onChange={(e) => setName(e.target.value)} />
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPage(1);
+          setAppliedName(name);
+        }}
+      >
+        <input
+          placeholder="Filter by name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
         <button>Filter</button>
       </form>
 
@@ -166,20 +264,28 @@ export default function Browse() {
       {!user && <p className="muted">Log in to add or edit entries.</p>}
 
       {editing && (
-        <EditForm
-          res={res}
-          apiPath={apiPath}
-          row={editing === "new" ? null : editing}
-          onClose={() => setEditing(null)}
-          onSaved={() => { setEditing(null); load(); }}
-        />
+        <Modal onClose={() => setEditing(null)}>
+          <EditForm
+            key={editing === "new" ? "new" : editing[res.id]}
+            res={res}
+            apiPath={apiPath}
+            row={editing === "new" ? null : editing}
+            onClose={() => setEditing(null)}
+            onSaved={() => {
+              setEditing(null);
+              load();
+            }}
+          />
+        </Modal>
       )}
 
       <table>
         <thead>
           <tr>
             <th>{res.fields[0].label}</th>
-            {(res.columns || []).map((c) => <th key={c}>{c}</th>)}
+            {(res.columns || []).map((c) => (
+              <th key={c}>{c}</th>
+            ))}
             <th />
           </tr>
         </thead>
@@ -188,7 +294,11 @@ export default function Browse() {
             <tr key={r[res.id]}>
               <td>
                 {res.child ? (
-                  <Link to={`/browse${apiPath}/${r[res.id]}/${res.child}`}>{r[res.label]}</Link>
+                  <Link to={`/browse${apiPath}/${r[res.id]}/${res.child}`}>
+                    {r[res.label]}
+                  </Link>
+                ) : resName === "parts" ? (
+                  <Link to={`/part/${r[res.id]}`}>{r[res.label]}</Link>
                 ) : (
                   r[res.label]
                 )}
@@ -201,7 +311,7 @@ export default function Browse() {
                   ) : c === "price" ? (
                     `€${Number(r[c]).toFixed(2)}`
                   ) : (
-                    r[c] ?? "—"
+                    (r[c] ?? "—")
                   )}
                 </td>
               ))}
@@ -213,22 +323,33 @@ export default function Browse() {
                         {r.part_status === "sold" ? "Relist" : "Mark sold"}
                       </button>
                     )}
-                    <button className="ghost" onClick={() => setEditing(r)}>Edit</button>
-                    <button className="danger" onClick={() => remove(r)}>Delete</button>
+                    {/* <button className="ghost" onClick={() => setEditing(r)}> */}
+                    <button className="ghost" onClick={() => startEdit(r)}>
+                      Edit
+                    </button>
+                    <button className="danger" onClick={() => remove(r)}>
+                      Delete
+                    </button>
                   </>
                 )}
               </td>
             </tr>
           ))}
           {!loading && rows.length === 0 && (
-            <tr><td colSpan={3 + (res.columns || []).length} className="muted">Nothing here yet.</td></tr>
+            <tr>
+              <td colSpan={3 + (res.columns || []).length} className="muted">
+                Nothing here yet.
+              </td>
+            </tr>
           )}
         </tbody>
       </table>
 
       <Pager page={page} setPage={setPage} hasNext={rows.length === LIMIT} />
       {segs.length > 1 && (
-        <button className="link" onClick={() => nav(-1)}>← Back</button>
+        <button className="link" onClick={() => nav(-1)}>
+          ← Back
+        </button>
       )}
     </>
   );
@@ -253,7 +374,8 @@ function EditForm({ res, apiPath, row, onClose, onSaved }) {
       body[f.name] = f.type === "number" ? Number(v) : v;
     }
     try {
-      if (row) await api(`${apiPath}/${row[res.id]}`, { method: "PATCH", body });
+      if (row)
+        await api(`${apiPath}/${row[res.id]}`, { method: "PATCH", body });
       else await api(apiPath, { method: "POST", body });
       onSaved();
     } catch (err) {
@@ -265,7 +387,9 @@ function EditForm({ res, apiPath, row, onClose, onSaved }) {
 
   return (
     <form className="card" onSubmit={submit}>
-      <h3>{row ? "Edit" : "Add"} {res.title.toLowerCase().replace(/s$/, "")}</h3>
+      <h3>
+        {row ? "Edit" : "Add"} {res.title.toLowerCase().replace(/s$/, "")}
+      </h3>
       <div className="grid">
         {res.fields.map((f) => (
           <label key={f.name} className={f.type === "textarea" ? "wide" : ""}>
@@ -274,16 +398,22 @@ function EditForm({ res, apiPath, row, onClose, onSaved }) {
               <select
                 value={values[f.name]}
                 required={f.required}
-                onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
+                onChange={(e) =>
+                  setValues({ ...values, [f.name]: e.target.value })
+                }
               >
                 <option value="">—</option>
-                {f.options.map((o) => <option key={o}>{o}</option>)}
+                {f.options.map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
               </select>
             ) : f.type === "textarea" ? (
               <textarea
                 rows={3}
                 value={values[f.name]}
-                onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
+                onChange={(e) =>
+                  setValues({ ...values, [f.name]: e.target.value })
+                }
               />
             ) : (
               <input
@@ -291,7 +421,9 @@ function EditForm({ res, apiPath, row, onClose, onSaved }) {
                 step={f.step}
                 required={f.required}
                 value={values[f.name]}
-                onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
+                onChange={(e) =>
+                  setValues({ ...values, [f.name]: e.target.value })
+                }
               />
             )}
           </label>
@@ -300,7 +432,9 @@ function EditForm({ res, apiPath, row, onClose, onSaved }) {
       <ErrorBox error={error} />
       <div className="row">
         <button disabled={busy}>Save</button>
-        <button type="button" className="link" onClick={onClose}>Cancel</button>
+        <button type="button" className="link" onClick={onClose}>
+          Cancel
+        </button>
       </div>
     </form>
   );
