@@ -1,4 +1,12 @@
-import { Link, NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+  Link,
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import Login from "./pages/Login.jsx";
 import Search from "./pages/Search.jsx";
@@ -6,9 +14,13 @@ import Browse from "./pages/Browse.jsx";
 import Home from "./pages/Home.jsx";
 import PartPage from "./pages/PartPage.jsx";
 import { House, Wrench, List } from "lucide-react";
+import Toaster from "./Toast.jsx";
 
 export default function App() {
   const { user, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]); // close after navigating
   return (
     <>
       <header className="nav">
@@ -16,28 +28,41 @@ export default function App() {
           <Link to="/" className="brand">
             <span className="logo">⚙</span> Car Parts
           </Link>
-          <NavLink to="/" end>
-            <House size={16} /> Home
-          </NavLink>
-          <NavLink to="/search">
-            <Wrench size={16} /> Parts
-          </NavLink>
-          <NavLink to="/browse/manufacturers">
-            <List size={16} /> Browse
-          </NavLink>
-          <span className="spacer" />
-          {user ? (
-            <>
-              <span className={`tag role ${user.role}`}>{user.role}</span>
-              <button className="ghost" onClick={logout}>
-                Log out
-              </button>
-            </>
-          ) : (
-            <Link to="/login" className="btn">
-              Log in
-            </Link>
-          )}
+          <button
+            className="nav-toggle"
+            onClick={() => setOpen(!open)}
+            aria-label="Menu"
+            aria-expanded={open}
+          >
+            {open ? "✕" : "☰"}
+          </button>
+          <div className={`nav-menu ${open ? "open" : ""}`}>
+            <NavLink to="/" end>
+              <House size={16} />
+              Home
+            </NavLink>
+            <NavLink to="/search">
+              <Wrench size={16} />
+              Parts
+            </NavLink>
+            <NavLink to="/browse/manufacturers">
+              <List size={16} />
+              Browse
+            </NavLink>
+            <span className="spacer" />
+            {user ? (
+              <>
+                <span className={`tag role ${user.role}`}>{user.role}</span>
+                <button className="ghost" onClick={logout}>
+                  Log out
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="btn">
+                Log in
+              </Link>
+            )}
+          </div>
         </div>
       </header>
       <main>
@@ -96,6 +121,7 @@ export default function App() {
         </div>
         <div className="foot-copy">© 2026 Car Parts</div>
       </footer>
+      <Toaster />
     </>
   );
 }

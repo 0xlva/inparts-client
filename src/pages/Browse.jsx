@@ -5,6 +5,8 @@ import { useAuth } from "../auth.jsx";
 import { ErrorBox } from "./Login.jsx";
 import { Pager } from "./Search.jsx";
 import Modal from "../Modal.jsx";
+import { notify } from "../Toast.jsx";
+import ConfirmModal from "../ConfirmModal.jsx";
 
 const LIMIT = 20;
 
@@ -136,6 +138,7 @@ export default function Browse() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(null); // null | "new" | row
+  const [deleting, setDeleting] = useState(null);
 
   const load = useCallback(() => {
     if (!res) return Promise.resolve();
@@ -184,6 +187,7 @@ export default function Browse() {
           part_status: row.part_status === "sold" ? "available" : "sold",
         },
       });
+      notify(row.part_status === "sold" ? "Part relisted" : "Marked as sold");
       load();
     } catch (e) {
       setError(e);
@@ -191,10 +195,11 @@ export default function Browse() {
   }
 
   async function remove(row) {
-    if (!confirm(`Delete "${row[res.label]}"?`)) return;
+    setDeleting(null);
     try {
       await api(`${apiPath}/${row[res.id]}`, { method: "DELETE" });
-      load();
+      await load();
+      notify("Deleted");
     } catch (e) {
       setError(e);
     }
@@ -274,11 +279,19 @@ export default function Browse() {
             onSaved={() => {
               setEditing(null);
               load();
+              notify("Saved");
             }}
           />
         </Modal>
       )}
 
+      {deleting && (
+        <ConfirmModal
+          text={`Delete "${deleting[res.label]}"?`}
+          onConfirm={() => remove(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
       <table>
         <thead>
           <tr>
@@ -327,7 +340,7 @@ export default function Browse() {
                     <button className="ghost" onClick={() => startEdit(r)}>
                       Edit
                     </button>
-                    <button className="danger" onClick={() => remove(r)}>
+                    <button className="danger" onClick={() => setDeleting(r)}>
                       Delete
                     </button>
                   </>

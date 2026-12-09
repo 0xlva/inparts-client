@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { ErrorBox } from "./Login.jsx";
+import { notify } from "../Toast.jsx";
+import ConfirmModal from "../ConfirmModal.jsx";
 
 // _links hrefs are absolute; turn them back into an /api-relative path
 const relPath = (href) =>
@@ -16,6 +18,7 @@ export default function PartPage() {
   const [car, setCar] = useState(null);
   const [error, setError] = useState(null);
   const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -57,6 +60,7 @@ export default function PartPage() {
           part_status: part.part_status === "sold" ? "available" : "sold",
         },
       });
+      notify(part.part_status === "sold" ? "Part relisted" : "Marked as sold");
       reload();
     } catch (e) {
       setError(e);
@@ -64,9 +68,10 @@ export default function PartPage() {
   }
 
   async function remove() {
-    if (!confirm("Delete this part?")) return;
+    setConfirming(false);
     try {
       await api(`/parts/${id}`, { method: "DELETE" });
+      notify("Deleted");
       nav("/search");
     } catch (e) {
       setError(e);
@@ -91,6 +96,13 @@ export default function PartPage() {
       <Link to="/search" className="muted">
         ← Back to search
       </Link>
+      {confirming && (
+        <ConfirmModal
+          text="Delete this part?"
+          onConfirm={remove}
+          onClose={() => setConfirming(false)}
+        />
+      )}
       <div className="detail">
         <div className="detail-main">
           {editing ? (
@@ -144,7 +156,7 @@ export default function PartPage() {
               <button className="ghost" onClick={() => setEditing(true)}>
                 Edit
               </button>
-              <button className="danger" onClick={remove}>
+              <button className="danger" onClick={() => setConfirming(true)}>
                 Delete listing
               </button>
             </div>

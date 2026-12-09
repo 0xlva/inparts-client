@@ -800,3 +800,52 @@ section {
   text-shadow: none;
   color: rgba(255, 255, 255, 0.6);
 }
+/* ---------- hamburger ---------- */
+.nav-menu {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.25rem;
+}
+.nav-toggle {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .nav-toggle {
+    display: block;
+    margin-left: auto;
+  }
+  .nav-menu {
+    display: none;
+    flex: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .nav-menu.open {
+    display: flex;
+  }
+  .nav-menu .spacer {
+    display: none;
+  }
+}
+.toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  padding: 0.8rem 1.2rem;
+  border-radius: 10px;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  font-weight: 600;
+  animation: toast-in 0.3s ease-out;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
