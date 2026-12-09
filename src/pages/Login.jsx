@@ -34,7 +34,7 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <img src="/rarri.jpg" alt="" className="login-img" />
+      <img src="/rarri.webp" alt="" className="login-img" />
       <div className="login-text">
         <h1>
           Find the right part for <em>your</em> car.
